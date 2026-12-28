@@ -21,7 +21,8 @@ defmodule M51.IrcConn.Supervisor do
     to interact with it.
   """
 
-  use Supervisor
+  # Don't restart this supervisor after the socket is closed
+  use Supervisor, restart: :temporary
 
   def start_link(args) do
     Supervisor.start_link(__MODULE__, args)
