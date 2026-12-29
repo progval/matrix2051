@@ -79,6 +79,7 @@ Two notes on this screenshot:
   * SASL username: your full matrix ID (`user:homeserver.example.org`)
   * SASL password: your matrix password
   * (Optional / advanced configuration) If you cannot use homeserver URL discovery, configure `homeserver-url=https://homeserver.example.org` as your IRC client's GECOS/"real name"
+  * Your IRC username is used as the Matrix device ID, so reconnecting reuses the same device. Use a different username for each client connected at the same time.
 
 See below for extra instructions to work with web clients.
 
