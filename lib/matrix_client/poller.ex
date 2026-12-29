@@ -189,6 +189,17 @@ defmodule M51.MatrixClient.Poller do
     end
   end
 
+  # On the initial sync, a room whose whole history fits in the timeline has its
+  # state events there instead of in "state"
+  defp backlog_timeline_state(false, _room_event), do: []
+
+  defp backlog_timeline_state(true, room_event) do
+    room_event
+    |> Map.get("timeline", %{})
+    |> Map.get("events", [])
+    |> Enum.filter(fn event -> Map.has_key?(event, "state_key") end)
+  end
+
   def handle_joined_room(sup_pid, is_backlog, handled_event_ids, room_id, write, room_event) do
     state = M51.IrcConn.Supervisor.matrix_state(sup_pid)
     irc_state = M51.IrcConn.Supervisor.state(sup_pid)
@@ -197,6 +208,7 @@ defmodule M51.MatrixClient.Poller do
       room_event
       |> Map.get("state", %{})
       |> Map.get("events", [])
+      |> Kernel.++(backlog_timeline_state(is_backlog, room_event))
       |> Enum.filter(fn event -> well_formed_event?(is_backlog, event, irc_state, write) end)
       # oldest first
       |> Enum.map(fn event ->

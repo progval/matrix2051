@@ -519,6 +519,59 @@ defmodule M51.MatrixClient.PollerTest do
     end
   end)
 
+  test "initial sync with state events only in the timeline" do
+    timeline_events = [
+      %{
+        "content" => %{"alias" => "#test:example.org"},
+        "event_id" => "$event1",
+        "origin_server_ts" => 1_632_644_251_623,
+        "sender" => "@nick:example.org",
+        "state_key" => "",
+        "type" => "m.room.canonical_alias",
+        "unsigned" => %{}
+      },
+      %{
+        "content" => %{"avatar_url" => nil, "displayname" => "Name 2", "membership" => "join"},
+        "event_id" => "$event2",
+        "origin_server_ts" => 1_632_648_797_438,
+        "sender" => "nick2:example.org",
+        "state_key" => "nick2:example.org",
+        "type" => "m.room.member",
+        "unsigned" => %{}
+      },
+      %{
+        "content" => %{"avatar_url" => nil, "displayname" => "My Name", "membership" => "join"},
+        "event_id" => "$event3",
+        "origin_server_ts" => 1_632_648_797_438,
+        "sender" => "mynick:example.com",
+        "state_key" => "mynick:example.com",
+        "type" => "m.room.member",
+        "unsigned" => %{}
+      }
+    ]
+
+    M51.MatrixClient.Poller.handle_events(self(), true, %{
+      "rooms" => %{
+        "join" => %{
+          "!testid:example.org" => %{
+            "state" => %{"events" => []},
+            "timeline" => %{"events" => timeline_events}
+          }
+        }
+      }
+    })
+
+    assert_line(":mynick:example.com!mynick@example.com JOIN :#test:example.org\r\n")
+    assert_line(":server. 331 mynick:example.com #test:example.org :No topic is set\r\n")
+
+    assert_line(
+      ":server. 353 mynick:example.com = #test:example.org :mynick:example.com nick2:example.org\r\n"
+    )
+
+    assert_line(":server. 366 mynick:example.com #test:example.org :End of /NAMES list\r\n")
+    assert_last_line()
+  end
+
   test "new room with draft/no-implicit-names" do
     M51.IrcConn.State.add_capabilities(:process_ircconn_state, [
       :no_implicit_names
