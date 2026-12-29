@@ -126,6 +126,13 @@ defmodule M51.IrcConn.HandlerTest do
     assert_message({:close})
   end
 
+  test "the IRC username is the Matrix device ID", %{handler: handler} do
+    do_connection_registration(handler)
+
+    matrix_client = M51.IrcConn.Supervisor.matrix_client(self())
+    assert GenServer.call(matrix_client, {:dump_state}).args == [device_id: "ident"]
+  end
+
   test "IRCv3 connection registration with no SASL", %{handler: handler} do
     send(handler, cmd("CAP LS"))
     assert_line(@cap_ls)

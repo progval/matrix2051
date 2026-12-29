@@ -18,7 +18,7 @@ defmodule M51.IrcConn.State do
   @moduledoc """
     Stores the state of an open IRC connection.
   """
-  defstruct [:sup_pid, :registered, :nick, :gecos, :capabilities, :batches]
+  defstruct [:sup_pid, :registered, :nick, :username, :gecos, :capabilities, :batches]
 
   use Agent
 
@@ -31,6 +31,7 @@ defmodule M51.IrcConn.State do
           sup_pid: sup_pid,
           registered: false,
           nick: nil,
+          username: nil,
           gecos: nil,
           capabilities: [],
           # %{id => {type, args, reversed_messages}}
@@ -62,6 +63,14 @@ defmodule M51.IrcConn.State do
 
   def set_registered(pid) do
     Agent.update(pid, fn state -> %{state | registered: true} end)
+  end
+
+  def username(pid) do
+    Agent.get(pid, fn state -> state.username end)
+  end
+
+  def set_username(pid, username) do
+    Agent.update(pid, fn state -> %{state | username: username} end)
   end
 
   def gecos(pid) do

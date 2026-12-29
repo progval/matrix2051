@@ -357,8 +357,9 @@ defmodule M51.IrcConn.Handler do
         send_needmoreparams.()
         nil
 
-      {"USER", [_, _, _, gecos | _]} ->
+      {"USER", [username, _, _, gecos | _]} ->
         state = M51.IrcConn.Supervisor.state(sup_pid)
+        M51.IrcConn.State.set_username(state, username)
         M51.IrcConn.State.set_gecos(state, gecos)
         {:user, gecos}
 
@@ -457,11 +458,16 @@ defmodule M51.IrcConn.Handler do
                             %{"url" => url} -> url
                           end
 
+                        # Reuse one Matrix device per IRC username, instead of
+                        # creating a new one on every connection
+                        device_id = M51.IrcConn.State.username(state)
+
                         case M51.MatrixClient.Client.connect(
                                matrix_client,
                                local_name,
                                hostname,
                                passwd,
+                               device_id,
                                proxy
                              ) do
                           {:ok} ->

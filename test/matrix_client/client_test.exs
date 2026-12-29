@@ -61,7 +61,8 @@ defmodule M51.MatrixClient.ClientTest do
                  "type" => "m.id.user",
                  "user" => "user"
                },
-               "password" => "p4ssw0rd"
+               "password" => "p4ssw0rd",
+               "device_id" => "M51DEVICE"
              }
 
       %HTTPoison.Response{
@@ -117,7 +118,10 @@ defmodule M51.MatrixClient.ClientTest do
     client = start_supervised!({M51.MatrixClient.Client, {sup_pid, [httpoison: MockHTTPoison]}})
 
     assert {:error, :unknown, message} =
-             GenServer.call(client, {:connect, "user", "example.org", "p4ssw0rd", nil})
+             GenServer.call(
+               client,
+               {:connect, "user", "example.org", "p4ssw0rd", "M51DEVICE", nil}
+             )
 
     assert Regex.match?(~r/Could not reach the Matrix homeserver for example.org.*/, message)
 
@@ -171,7 +175,8 @@ defmodule M51.MatrixClient.ClientTest do
                  "type" => "m.id.user",
                  "user" => "user"
                },
-               "password" => "p4ssw0rd"
+               "password" => "p4ssw0rd",
+               "device_id" => "M51DEVICE"
              }
 
       %HTTPoison.Response{
@@ -188,7 +193,10 @@ defmodule M51.MatrixClient.ClientTest do
 
     client = start_supervised!({M51.MatrixClient.Client, {sup_pid, [httpoison: MockHTTPoison]}})
 
-    assert GenServer.call(client, {:connect, "user", "matrix.example.org", "p4ssw0rd", nil}) ==
+    assert GenServer.call(
+             client,
+             {:connect, "user", "matrix.example.org", "p4ssw0rd", "M51DEVICE", nil}
+           ) ==
              {:ok}
 
     assert GenServer.call(client, {:dump_state}) ==
@@ -258,7 +266,8 @@ defmodule M51.MatrixClient.ClientTest do
                  "type" => "m.id.user",
                  "user" => "user"
                },
-               "password" => "p4ssw0rd"
+               "password" => "p4ssw0rd",
+               "device_id" => "M51DEVICE"
              }
 
       %HTTPoison.Response{
@@ -275,7 +284,10 @@ defmodule M51.MatrixClient.ClientTest do
 
     client = start_supervised!({M51.MatrixClient.Client, {sup_pid, [httpoison: MockHTTPoison]}})
 
-    assert GenServer.call(client, {:connect, "user", "matrix.example.org", "p4ssw0rd", nil}) ==
+    assert GenServer.call(
+             client,
+             {:connect, "user", "matrix.example.org", "p4ssw0rd", "M51DEVICE", nil}
+           ) ==
              {:ok}
 
     assert GenServer.call(client, {:dump_state}) ==
@@ -345,7 +357,8 @@ defmodule M51.MatrixClient.ClientTest do
                  "type" => "m.id.user",
                  "user" => "user"
                },
-               "password" => "p4ssw0rd"
+               "password" => "p4ssw0rd",
+               "device_id" => "M51DEVICE"
              }
 
       %HTTPoison.Response{
@@ -362,7 +375,10 @@ defmodule M51.MatrixClient.ClientTest do
 
     client = start_supervised!({M51.MatrixClient.Client, {sup_pid, [httpoison: MockHTTPoison]}})
 
-    assert GenServer.call(client, {:connect, "user", "matrix.example.org", "p4ssw0rd", nil}) ==
+    assert GenServer.call(
+             client,
+             {:connect, "user", "matrix.example.org", "p4ssw0rd", "M51DEVICE", nil}
+           ) ==
              {:ok}
 
     assert GenServer.call(client, {:dump_state}) ==
@@ -419,7 +435,10 @@ defmodule M51.MatrixClient.ClientTest do
 
     client = start_supervised!({M51.MatrixClient.Client, {sup_pid, [httpoison: MockHTTPoison]}})
 
-    assert GenServer.call(client, {:connect, "user", "matrix.example.org", "p4ssw0rd", nil}) ==
+    assert GenServer.call(
+             client,
+             {:connect, "user", "matrix.example.org", "p4ssw0rd", "M51DEVICE", nil}
+           ) ==
              {:error, :no_password_flow, "No password flow"}
 
     assert GenServer.call(client, {:dump_state}) ==
@@ -474,7 +493,8 @@ defmodule M51.MatrixClient.ClientTest do
                  "type" => "m.id.user",
                  "user" => "user"
                },
-               "password" => "p4ssw0rd"
+               "password" => "p4ssw0rd",
+               "device_id" => "M51DEVICE"
              }
 
       %HTTPoison.Response{
@@ -487,7 +507,10 @@ defmodule M51.MatrixClient.ClientTest do
 
     client = start_supervised!({M51.MatrixClient.Client, {sup_pid, [httpoison: MockHTTPoison]}})
 
-    assert GenServer.call(client, {:connect, "user", "matrix.example.org", "p4ssw0rd", nil}) ==
+    assert GenServer.call(
+             client,
+             {:connect, "user", "matrix.example.org", "p4ssw0rd", "M51DEVICE", nil}
+           ) ==
              {:error, :denied, "Invalid password"}
 
     assert GenServer.call(client, {:dump_state}) ==
@@ -573,7 +596,9 @@ defmodule M51.MatrixClient.ClientTest do
              client,
              "user",
              "matrix.example.org",
-             "p4ssw0rd"
+             "p4ssw0rd",
+             "M51DEVICE",
+             nil
            ) == {:ok}
 
     receive do
@@ -613,7 +638,9 @@ defmodule M51.MatrixClient.ClientTest do
              client,
              "user",
              "matrix.example.org",
-             "p4ssw0rd"
+             "p4ssw0rd",
+             "M51DEVICE",
+             nil
            ) == {:ok}
 
     receive do
@@ -658,7 +685,9 @@ defmodule M51.MatrixClient.ClientTest do
              client,
              "user",
              "matrix.example.org",
-             "p4ssw0rd"
+             "p4ssw0rd",
+             "M51DEVICE",
+             nil
            ) == {:ok}
 
     receive do
@@ -694,7 +723,9 @@ defmodule M51.MatrixClient.ClientTest do
              client,
              "user",
              "matrix.example.org",
-             "p4ssw0rd"
+             "p4ssw0rd",
+             "M51DEVICE",
+             nil
            ) == {:ok}
 
     receive do
@@ -730,7 +761,9 @@ defmodule M51.MatrixClient.ClientTest do
              client,
              "user",
              "matrix.example.org",
-             "p4ssw0rd"
+             "p4ssw0rd",
+             "M51DEVICE",
+             nil
            ) == {:ok}
 
     receive do
@@ -766,7 +799,9 @@ defmodule M51.MatrixClient.ClientTest do
              client,
              "user",
              "matrix.example.org",
-             "p4ssw0rd"
+             "p4ssw0rd",
+             "M51DEVICE",
+             nil
            ) == {:ok}
 
     receive do

@@ -96,13 +96,19 @@ defmodule MockMatrixClient do
   end
 
   @impl true
-  def handle_call({:connect, local_name, hostname, password, nil}, _from, state) do
+  def handle_call({:connect, local_name, hostname, password, device_id, nil}, _from, state) do
     case {hostname, password} do
       {"i-hate-passwords.example.org", _} ->
         {:reply, {:error, :no_password_flow, "No password flow"}, state}
 
       {_, "correct password"} ->
-        state = %{state | local_name: local_name, hostname: hostname}
+        state = %{
+          state
+          | local_name: local_name,
+            hostname: hostname,
+            args: [device_id: device_id]
+        }
+
         {:reply, {:ok}, %{state | state: :connected}}
 
       {_, "invalid password"} ->

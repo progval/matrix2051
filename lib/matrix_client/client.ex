@@ -66,7 +66,7 @@ defmodule M51.MatrixClient.Client do
   end
 
   @impl true
-  def handle_call({:connect, local_name, hostname, password, proxy}, _from, state) do
+  def handle_call({:connect, local_name, hostname, password, device_id, proxy}, _from, state) do
     case state do
       %M51.MatrixClient.Client{
         state: :initial_state,
@@ -106,7 +106,8 @@ defmodule M51.MatrixClient.Client do
                       "type" => "m.id.user",
                       "user" => local_name
                     },
-                    "password" => password
+                    "password" => password,
+                    "device_id" => device_id
                   })
 
                 url = M51.Matrix.Utils.urlmerge(base_url, "/_matrix/client/r0/login")
@@ -545,8 +546,8 @@ defmodule M51.MatrixClient.Client do
     end
   end
 
-  def connect(pid, local_name, hostname, password, proxy \\ nil) do
-    GenServer.call(pid, {:connect, local_name, hostname, password, proxy}, @timeout)
+  def connect(pid, local_name, hostname, password, device_id, proxy) do
+    GenServer.call(pid, {:connect, local_name, hostname, password, device_id, proxy}, @timeout)
   end
 
   def raw_client(pid) do
